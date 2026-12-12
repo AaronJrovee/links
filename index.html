@@ -1592,7 +1592,7 @@
         } else if (connected) {
           const isWin = finalWord.toLowerCase() === targetWord.toLowerCase();
           const nextWord = isWin ? targetWord : finalWord;
-          const freq = await getWordFreq(nextWord);
+          const freq = isWin ? null : await getWordFreq(nextWord);
           chain.push(nextWord);
           linkScores.push({ assoc: connected, freq });
           const linkCount = chain.length - 1;
@@ -1670,12 +1670,13 @@
       // SPEED (faster time = higher score, 100 for <= 15s)
       const speedScore = Math.min(100, Math.max(10, Math.round(100 - Math.max(0, seconds - 15) * 1.2)));
 
-      // WISDOM (65% rare/niche vocabulary + 35% niche connection, balanced curve)
+      // WISDOM (65% rare/niche player vocabulary + 35% niche connection; ignores forced target word rarity)
       const avgWisdom = linkScores.length
         ? Math.round(
             linkScores.reduce((sum, item) => {
-              const wordRarity = Math.min(100, Math.max(10, 96 - Math.log10(Math.max(0.05, item.freq)) * 28));
               const linkRarity = Math.min(100, Math.max(15, 160 - Math.log10(Math.max(30, item.assoc)) * 26));
+              if (item.freq === null) return sum + linkRarity;
+              const wordRarity = Math.min(100, Math.max(10, 96 - Math.log10(Math.max(0.05, item.freq)) * 28));
               return sum + wordRarity * 0.65 + linkRarity * 0.35;
             }, 0) / linkScores.length
           )
