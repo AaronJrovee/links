@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Links — Neon Word Chain</title>
+  <style>
+    /* =========================================================
+       BASE & DARK BLUE AURA THEME
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #040712;
+      --hud-bg: rgba(7, 13, 30, 0.82);
+      --hud-border: rgba(56, 189, 248, 0.25);
+      --text-light: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Layered glowing blue aura behind the entire game */
+    .blue-aura {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(0, 195, 255, 0.22), transparent 52%),
+        radial-gradient(circle at 20% 65%, rgba(37, 99, 235, 0.22), transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.18), transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 66, 0.7), var(--bg-dark) 78%);
+      animation: auraBreathe 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraBreathe {
+      0% {
+        opacity: 0.85;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+    }
+
+    /* =========================================================
+       STICKY TOP HUD
+       ========================================================= */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--hud-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hud-border);
+      box-shadow: 0 8px 32px rgba(0, 140, 255, 0.14);
+      padding: 12px 18px;
+    }
+
+    .hud-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+    }
+
+    .goal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+
+    .goal-arrow {
+      color: #38bdf8;
+    }
+
+    .hud-stats {
+      flex-basis: 100%;
+      order: 3;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 40px;
+      padding-top: 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hud-stats strong {
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 900;
+      margin-left: 8px;
+      text-shadow:
+        0 0 16px rgba(0, 245, 255, 0.85),
+        0 0 32px rgba(56, 189, 248, 0.5);
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(30, 58, 138, 0.75);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .help-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+      border-radius: 50%;
+    }
+
+    /* =========================================================
+       MAIN CHAIN PLAY AREA & DANGLING SWAY
+       ========================================================= */
+    .stage {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .stage.zooming-out {
+      transform: scale(0.55);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Top anchor mount the chain hangs from */
+    .chain-anchor {
+      width: 54px;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e3a8a, #38bdf8, #1e3a8a);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+      position: relative;
+      z-index: 6;
+    }
+
+    .chain-anchor::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 22px;
+      border-radius: 999px;
+      border: 4px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+
+    .chain-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin-top: 12px;
+      transform-origin: top center;
+      animation: gentleSway 5.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleSway {
+      0% { transform: rotate(-1.3deg); }
+      100% { transform: rotate(1.3deg); }
+    }
+
+    /* =========================================================
+       DANGLING INTERLOCKING NEON CHAIN LINK
+       ========================================================= */
+    .link-node {
+      position: relative;
+      width: 210px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -12px; /* Interlock spacing for vertical edge-on connector */
+    }
+
+    .link-node:first-child {
+      margin-top: 0;
+    }
+
+    /* Thick edge-on vertical connector link passing through upper & lower ovals */
+    .link-node:not(:first-child)::before {
+      content: "";
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 68px;
+      border-radius: 999px;
+      /* 3D tubular metallic-neon vertical highlight */
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--link-color) 45%, #020617) 0%,
+        var(--link-color) 28%,
+        #ffffff 50%,
+        var(--link-color) 72%,
+        color-mix(in srgb, var(--link-color) 40%, #020617) 100%
+      );
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 0 14px var(--link-color),
+        0 0 26px color-mix(in srgb, var(--link-color) 55%, transparent),
+        inset 0 4px 6px rgba(255, 255, 255, 0.55),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.55);
+      z-index: 6;
+      opacity: 0;
+      animation: pinAppear 0.32s ease 0.05s forwards;
+    }
+
+    @keyframes pinAppear {
+      to { opacity: 1; }
+    }
+
+    /* SVG overlay for tubular neon oval ring & symmetrical sweep animation */
+    .link-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .sweep-path {
+      fill: none;
+      stroke: var(--link-color);
+      stroke-width: 14;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 12px var(--link-color));
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+    }
+
+    .link-node.animate-in .sweep-path {
+      animation: sweepAround 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sweepAround {
+      0% {
+        stroke-dashoffset: 260;
+        opacity: 1;
+      }
+      85% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+      }
+    }
+
+    /* Hollow front-facing vertical oval chain link with 3D tubular neon walls */
+    .link-body {
+      position: relative;
+      z-index: 2;
+      width: 132px;
+      height: 162px;
+      border-radius: 66px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(4, 7, 18, 0.45) 0%,
+        rgba(4, 7, 18, 0.78) 100%
+      );
+      border: 18px solid var(--link-color);
+      box-shadow:
+        0 0 18px var(--link-color),
+        0 0 38px color-mix(in srgb, var(--link-color) 42%, transparent),
+        inset 0 0 0 2.5px rgba(255, 255, 255, 0.55),
+        inset 0 0 14px color-mix(in srgb, var(--link-color) 65%, transparent),
+        0 0 0 2px rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Glossy tubular specular highlight ring inside the neon border */
+    .link-body::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 64px;
+      border: 3px solid rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .link-node.animate-in .link-body {
+      opacity: 0;
+      transform: scale(0.92);
+      animation: bodyFillIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
+    }
+
+    @keyframes bodyFillIn {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Crisp dark-translucent word pill centered over the hollow oval */
+    .link-word-pill {
+      position: relative;
+      z-index: 5;
+      background: rgba(4, 7, 18, 0.9);
+      border: 1.5px solid color-mix(in srgb, var(--link-color) 75%, #ffffff);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.85),
+        0 0 14px color-mix(in srgb, var(--link-color) 45%, transparent);
+      border-radius: 999px;
+      padding: 6px 16px;
+      min-width: 118px;
+      max-width: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .link-word {
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 10px var(--link-color);
+      text-align: center;
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-badge {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--link-color);
+      margin-top: 2px;
+    }
+
+    /* =========================================================
+       START SCREEN & HELP MODAL OVERLAYS
+       ========================================================= */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(10, 25, 65, 0.92), rgba(4, 7, 18, 0.98));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-card {
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+      padding: 40px 28px;
+      border-radius: 28px;
+      background: rgba(7, 13, 30, 0.85);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 0 40px rgba(0, 195, 255, 0.25),
+        0 0 80px rgba(37, 99, 235, 0.25);
+      position: relative;
+    }
+
+    .start-title {
+      font-size: clamp(3rem, 9vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      padding-left: 0.2em;
+      background: linear-gradient(90deg, #00f5ff, #38bdf8, #ff2bd6, #a3ff12);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(0, 245, 255, 0.55));
+      margin-bottom: 10px;
+    }
+
+    .start-subtitle {
+      font-size: 1rem;
+      color: #cbd5e1;
+      margin-bottom: 30px;
+      line-height: 1.45;
+    }
+
+    .start-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* Vividly animated PLAY button with orbiting neon glow, shimmer & float */
+    .play-btn {
+      position: relative;
+      padding: 16px 50px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      padding-left: calc(50px + 0.16em);
+      text-transform: uppercase;
+      border-radius: 999px;
+      border: none;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(0, 245, 255, 0.85);
+      background: linear-gradient(120deg, #0ea5e9, #2563eb, #9333ea, #00f5ff);
+      background-size: 260% 260%;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow:
+        0 0 22px rgba(0, 245, 255, 0.65),
+        0 0 44px rgba(37, 99, 235, 0.45),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+      animation:
+        playGradientFlow 4s ease infinite,
+        playFloatPulse 2.6s ease-in-out infinite;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+
+    /* Periodic diagonal light-shimmer sweep */
+    .play-btn::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -65%;
+      width: 48%;
+      height: 140%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        transparent 100%
+      );
+      transform: skewX(-24deg);
+      animation: playShimmer 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes playGradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes playFloatPulse {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow:
+          0 0 22px rgba(0, 245, 255, 0.6),
+          0 0 44px rgba(37, 99, 235, 0.45),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+      }
+      50% {
+        transform: translateY(-4px) scale(1.04);
+        box-shadow:
+          0 0 34px rgba(0, 245, 255, 0.9),
+          0 0 64px rgba(255, 43, 214, 0.45),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+      }
+    }
+
+    @keyframes playShimmer {
+      0%, 55% { left: -65%; }
+      100% { left: 135%; }
+    }
+
+    .play-btn:hover {
+      animation-play-state: paused;
+      transform: translateY(-3px) scale(1.08);
+      box-shadow:
+        0 0 38px rgba(0, 245, 255, 0.95),
+        0 0 72px rgba(163, 255, 18, 0.55),
+        inset 0 0 0 2.5px rgba(255, 255, 255, 0.85);
+    }
+
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+
+    .start-help-btn {
+      width: 48px;
+      height: 48px;
+      font-size: 1.25rem;
+    }
+
+    /* Help Modal */
+    .help-modal {
+      z-index: 150;
+      background: rgba(4, 7, 18, 0.8);
+    }
+
+    .help-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 28px 26px;
+      border-radius: 24px;
+      background: rgba(8, 15, 36, 0.96);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 40px rgba(0, 195, 255, 0.3);
+      position: relative;
+      text-align: left;
+    }
+
+    .help-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .help-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #00f5ff;
+      text-shadow: 0 0 12px rgba(0, 245, 255, 0.5);
+    }
+
+    .close-x {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .close-x:hover {
+      color: #ffffff;
+    }
+
+    .help-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .help-list li strong {
+      color: #ffffff;
+    }
+
+    .help-got-it {
+      width: 100%;
+      padding: 12px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #00f5ff, #2563eb);
+      color: #040712;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       DOCKED INPUT PROMPT BELOW LATEST LINK
+       ========================================================= */
+    .prompt-dock {
+      margin-top: 26px;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(9, 17, 38, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 0 30px rgba(0, 170, 255, 0.16);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prompt-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .prompt-label strong {
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+
+    .prompt-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .prompt-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(4, 7, 18, 0.9);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .prompt-input::placeholder {
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .prompt-input:focus {
+      border-color: #00f5ff;
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
+    }
+
+    .submit-btn {
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #00f5ff, #2563eb);
+      color: #040712;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px rgba(0, 245, 255, 0.7);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      min-height: 1.25em;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-msg.ok {
+      color: #a3ff12;
+      text-shadow: 0 0 10px rgba(163, 255, 18, 0.5);
+    }
+
+    .status-msg.err {
+      color: #ff4d8d;
+      text-shadow: 0 0 10px rgba(255, 77, 141, 0.5);
+    }
+
+    /* =========================================================
+       VICTORY OVERLAY: CAMERA ZOOM-OUT, CURL & SNAP CONNECTION
+       ========================================================= */
+    .hud {
+      transition: opacity 0.45s ease;
+    }
+
+    .hud.victory-hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .stage.victory-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+
+    .victory-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(10, 25, 65, 0.72), rgba(4, 7, 18, 0.94));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      overflow: hidden;
+    }
+
+    .victory-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 103;
+    }
+
+    /* Camera rig that starts 1:1 over the vertical chain, then zooms out */
+    .camera-rig {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      z-index: 101;
+      will-change: transform;
+    }
+
+    /* Cloned hollow vertical neon oval link inside the camera rig */
+    .v-link {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 132px;
+      height: 162px;
+      border-radius: 66px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(4, 7, 18, 0.45) 0%,
+        rgba(4, 7, 18, 0.78) 100%
+      );
+      border: 18px solid var(--link-color);
+      box-shadow:
+        0 0 18px var(--link-color),
+        0 0 38px color-mix(in srgb, var(--link-color) 42%, transparent),
+        inset 0 0 0 2.5px rgba(255, 255, 255, 0.55),
+        inset 0 0 14px color-mix(in srgb, var(--link-color) 65%, transparent),
+        0 0 0 2px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      will-change: transform;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .v-link::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 64px;
+      border: 3px solid rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    /* Word pill counter-rotates as the chain curls so labels stay upright */
+    .v-word-pill {
+      position: relative;
+      z-index: 5;
+      background: rgba(4, 7, 18, 0.92);
+      border: 1.5px solid color-mix(in srgb, var(--link-color) 75%, #ffffff);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.85),
+        0 0 14px color-mix(in srgb, var(--link-color) 45%, transparent);
+      border-radius: 999px;
+      padding: 6px 16px;
+      min-width: 118px;
+      max-width: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 3D edge-on neon connector between consecutive links */
+    .v-connector {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 22px;
+      height: 68px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--link-color) 45%, #020617) 0%,
+        var(--link-color) 28%,
+        #ffffff 50%,
+        var(--link-color) 72%,
+        color-mix(in srgb, var(--link-color) 40%, #020617) 100%
+      );
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 0 14px var(--link-color),
+        0 0 26px color-mix(in srgb, var(--link-color) 55%, transparent),
+        inset 0 4px 6px rgba(255, 255, 255, 0.55),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.55);
+      z-index: 4;
+      will-change: transform, opacity;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* Final closing connector that snaps the last link to the first */
+    .v-connector.closing-connector {
+      opacity: 0;
+      z-index: 6;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease, box-shadow 0.35s ease;
+    }
+
+    .v-connector.closing-connector.snapped {
+      opacity: 1;
+      box-shadow:
+        0 0 24px #ffffff,
+        0 0 46px var(--link-color),
+        0 0 70px #00f5ff;
+    }
+
+    /* Expanding neon shockwave when the circle locks closed */
+    .v-shockwave {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      border: 6px solid #00f5ff;
+      box-shadow: 0 0 36px #00f5ff, inset 0 0 24px #ff2bd6;
+      transform: translate(-50%, -50%) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .v-shockwave.burst {
+      animation: shockwaveExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.92);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.42);
+      }
+    }
+
+    /* Center Victory Card (revealed after the circle locks) */
+    .victory-card {
+      position: relative;
+      z-index: 105;
+      background: rgba(6, 12, 28, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2px solid rgba(0, 245, 255, 0.65);
+      border-radius: 24px;
+      padding: 26px 34px;
+      text-align: center;
+      box-shadow:
+        0 0 40px rgba(0, 245, 255, 0.3),
+        0 0 80px rgba(37, 99, 235, 0.35);
+      transform: scale(0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      max-width: 90vw;
+    }
+
+    .victory-overlay.show-card .victory-card {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .victory-title {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      background: linear-gradient(90deg, #00f5ff, #ff2bd6, #a3ff12, #ffe600);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 16px rgba(0, 245, 255, 0.5));
+      margin-bottom: 8px;
+    }
+
+    .victory-stats {
+      font-size: 1rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .victory-stats strong {
+      color: #ffffff;
+    }
+
+    .next-round-btn {
+      padding: 13px 30px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #00f5ff, #a3ff12);
+      color: #040712;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.6);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .next-round-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 34px rgba(163, 255, 18, 0.85);
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 600px) {
+      .hud-inner {
+        justify-content: center;
+      }
+      .link-node {
+        width: 196px;
+        height: 162px;
+      }
+      .link-body {
+        width: 120px;
+        height: 148px;
+        border-width: 16px;
+      }
+      .link-word {
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Layered Glowing Blue Aura Background -->
+  <div class="blue-aura" aria-hidden="true"></div>
+
+  <!-- Sticky Top HUD -->
+  <header class="hud">
+    <div class="hud-inner">
+      <div class="brand">
+        <span class="brand-title">LINKS</span>
+        <div class="goal-pill" id="goalPill">
+          <span id="goalStart">BANANA</span>
+          <span class="goal-arrow">→</span>
+          <span id="goalTarget">CHESS</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <span>Time: <strong id="timerEl">00:00</strong></span>
+        <span>Links: <strong id="linksEl">0</strong></span>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn" id="resetBtn">Reset</button>
+        <button type="button" class="btn" id="newRoundBtn">New Round</button>
+        <button type="button" class="btn help-btn" id="helpBtn" aria-label="How to play">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Vertical Chain Stage -->
+  <main class="stage" id="stage">
+    <div class="chain-anchor" aria-hidden="true"></div>
+    <div class="chain-list" id="chainList"></div>
+
+    <!-- Docked Input Prompt -->
+    <section class="prompt-dock" id="promptDock">
+      <div class="prompt-label">
+        Connect from <strong id="currentWordLabel">BANANA</strong> to <strong id="targetWordLabel">CHESS</strong>
+      </div>
+      <form class="prompt-form" id="linkForm">
+        <input
+          type="text"
+          id="wordInput"
+          class="prompt-input"
+          placeholder="Type next word..."
+          autocomplete="off"
+          autocorrect="on"
+          spellcheck="true"
+          required
+        />
+        <button type="submit" class="submit-btn" id="submitBtn">Link</button>
+      </form>
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+  </main>
+
+  <!-- Victory Zoom-Out & Curl-Into-Circle Overlay -->
+  <div class="victory-overlay" id="victoryOverlay" aria-hidden="true">
+    <canvas id="confettiCanvas"></canvas>
+    <div class="camera-rig" id="cameraRig"></div>
+    <div class="victory-card">
+      <div class="victory-title">VICTORY!</div>
+      <div class="victory-stats" id="victoryStats"></div>
+      <button type="button" class="next-round-btn" id="victoryNextBtn">Next Round</button>
+    </div>
+  </div>
+
+  <!-- Start Screen Overlay -->
+  <div class="overlay-screen" id="startOverlay">
+    <div class="start-card">
+      <h1 class="start-title">LINKS</h1>
+      <p class="start-subtitle">Connect two random words one neon chain link at a time.</p>
+      <div class="start-actions">
+        <button type="button" class="play-btn" id="playBtn">PLAY</button>
+        <button type="button" class="btn help-btn start-help-btn" id="startHelpBtn" aria-label="How to play">?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help / How to Play Modal -->
+  <div class="overlay-screen help-modal hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <div class="help-header">
+        <h2 class="help-title" id="helpTitle">How to Play</h2>
+        <button type="button" class="close-x" id="helpCloseX" aria-label="Close">&times;</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>Goal:</strong> Connect the starting word to the target word one word at a time.</li>
+        <li><strong>Link Words:</strong> Type any word related to the bottom link in your chain. If they are connected, a new neon link snaps on!</li>
+        <li><strong>No Repeats:</strong> Every word in your chain must be unique.</li>
+        <li><strong>Win:</strong> Reach the target word in as few links and as fast as you can to complete the neon circle!</li>
+      </ul>
+      <button type="button" class="help-got-it" id="helpGotItBtn">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // RANDOM OBJECTS POOL & NEON PALETTE
+    // =========================================================
+    const WORDS = [
+      "Banana", "Chess", "Volcano", "Guitar", "Penguin", "Telescope", "Pizza",
+      "Castle", "Robot", "Lighthouse", "Cactus", "Submarine", "Origami", "Violin",
+      "Glacier", "Compass", "Lantern", "Octopus", "Trampoline", "Pyramid", "Coffee",
+      "Moon", "Tiger", "Book", "Rocket", "Snow", "Crown", "Fire", "Clock", "Cloud",
+      "Shoe", "Forest", "Apple", "Ocean", "Anchor", "Balloon", "Bicycle", "Bridge",
+      "Butterfly", "Camera", "Candle", "Canyon", "Carpet", "Chameleon", "Chocolate",
+      "Diamond", "Dinosaur", "Dolphin", "Dragon", "Drum", "Eagle", "Elephant",
+      "Feather", "Fountain", "Galaxy", "Hammer", "Hammock", "Helicopter", "Honey",
+      "Iceberg", "Island", "Jacket", "Jellyfish", "Kangaroo", "Key", "Kite",
+      "Ladder", "Lemon", "Magnet", "Map", "Mask", "Microscope", "Mirror",
+      "Mountain", "Mushroom", "Necklace", "Owl", "Paintbrush", "Parachute", "Pirate"
+    ];
+
+    const NEON_COLORS = [
+      "#00f5ff", // Neon Cyan
+      "#ff2bd6", // Hot Magenta
+      "#a3ff12", // Electric Lime
+      "#ff7a00", // Neon Orange
+      "#b84dff", // Vivid Purple
+      "#ffe600", // Laser Yellow
+      "#ff3b7f"  // Electric Pink
+    ];
+
+    // =========================================================
+    // GAME STATE
+    // =========================================================
+    let currentStartWord = "Banana";
+    let currentTargetWord = "Chess";
+    let chain = [];
+    let seconds = 0;
+    let timerId = null;
+    let isChecking = false;
+    let gameOver = false;
+
+    // Confetti & victory animation state
+    let confettiAnimId = null;
+    let confettiParticles = [];
+    let victoryTimers = [];
+    let currentVictoryRadius = 150;
+
+    // =========================================================
+    // DOM REFERENCES
+    // =========================================================
+    const goalStartEl = document.getElementById("goalStart");
+    const goalTargetEl = document.getElementById("goalTarget");
+    const timerEl = document.getElementById("timerEl");
+    const linksEl = document.getElementById("linksEl");
+    const resetBtn = document.getElementById("resetBtn");
+    const newRoundBtn = document.getElementById("newRoundBtn");
+    const helpBtn = document.getElementById("helpBtn");
+
+    const startOverlay = document.getElementById("startOverlay");
+    const playBtn = document.getElementById("playBtn");
+    const startHelpBtn = document.getElementById("startHelpBtn");
+    const helpModal = document.getElementById("helpModal");
+    const helpCloseX = document.getElementById("helpCloseX");
+    const helpGotItBtn = document.getElementById("helpGotItBtn");
+
+    const stage = document.getElementById("stage");
+    const chainList = document.getElementById("chainList");
+    const promptDock = document.getElementById("promptDock");
+    const currentWordLabel = document.getElementById("currentWordLabel");
+    const targetWordLabel = document.getElementById("targetWordLabel");
+    const linkForm = document.getElementById("linkForm");
+    const wordInput = document.getElementById("wordInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const hudEl = document.querySelector(".hud");
+    const victoryOverlay = document.getElementById("victoryOverlay");
+    const cameraRig = document.getElementById("cameraRig");
+    const victoryStats = document.getElementById("victoryStats");
+    const victoryNextBtn = document.getElementById("victoryNextBtn");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+
+    // =========================================================
+    // HELPERS
+    // =========================================================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function setStatus(text, type = "") {
+      statusMsg.textContent = text;
+      statusMsg.className = "status-msg" + (type ? ` ${type}` : "");
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      seconds = 0;
+      timerEl.textContent = formatTime(seconds);
+      timerId = setInterval(() => {
+        seconds++;
+        timerEl.textContent = formatTime(seconds);
+      }, 1000);
+    }
+
+    function pickRandomPair() {
+      let start = WORDS[Math.floor(Math.random() * WORDS.length)];
+      let target = WORDS[Math.floor(Math.random() * WORDS.length)];
+      while (target === start) {
+        target = WORDS[Math.floor(Math.random() * WORDS.length)];
+      }
+      return [start, target];
+    }
+
+    // =========================================================
+    // CREATE A DANGLING NEON CHAIN LINK NODE
+    // =========================================================
+    function createLinkElement(word, index, animate = true, badgeText = "") {
+      const color = NEON_COLORS[index % NEON_COLORS.length];
+      const node = document.createElement("div");
+      node.className = "link-node" + (animate ? " animate-in" : "");
+      node.style.setProperty("--link-color", color);
+
+      // Two symmetrical SVG paths starting at top-center (105, 16),
+      // sweeping around left & right sides of the vertical oval to meet at bottom-center (105, 160).
+      node.innerHTML = `
+        <svg class="link-svg" viewBox="0 0 210 176" preserveAspectRatio="none" aria-hidden="true">
+          <path class="sweep-path" d="M 105 16 A 57 57 0 0 0 48 73 L 48 103 A 57 57 0 0 0 105 160" />
+          <path class="sweep-path" d="M 105 16 A 57 57 0 0 1 162 73 L 162 103 A 57 57 0 0 1 105 160" />
+        </svg>
+        <div class="link-body">
+          <div class="link-word-pill">
+            <span class="link-word">${escapeHtml(word)}</span>
+            ${badgeText ? `<span class="link-badge">${badgeText}</span>` : ""}
+          </div>
+        </div>
+      `;
+      return node;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    // =========================================================
+    // DATAMUSE API CONNECTION CHECK (4 PARALLEL CALLS)
+    // =========================================================
+    async function areConnected(wordA, wordB) {
+      const a = encodeURIComponent(wordA.trim().toLowerCase());
+      const b = encodeURIComponent(wordB.trim().toLowerCase());
+
+      const urls = [
+        `https://api.datamuse.com/words?ml=${a}&sp=${b}&max=1`,
+        `https://api.datamuse.com/words?rel_trg=${a}&sp=${b}&max=1`,
+        `https://api.datamuse.com/words?ml=${b}&sp=${a}&max=1`,
+        `https://api.datamuse.com/words?rel_trg=${b}&sp=${a}&max=1`
+      ];
+
+      const results = await Promise.all(
+        urls.map((url) => fetch(url).then((res) => (res.ok ? res.json() : [])))
+      );
+
+      return results.some((list) => Array.isArray(list) && list.length > 0);
+    }
+
+    // Suggests likely single-word spelling corrections via Datamuse
+    async function getSpellingSuggestions(word) {
+      const w = encodeURIComponent(word.trim().toLowerCase());
+      const res = await fetch(`https://api.datamuse.com/words?sl=${w}&max=5`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data
+        .map((item) => item.word)
+        .filter((s) => s && !/\s/.test(s) && s.toLowerCase() !== word.toLowerCase())
+        .slice(0, 3);
+    }
+
+    // =========================================================
+    // START / RESET ROUND
+    // =========================================================
+    function startRound(newPair = true) {
+      if (newPair) {
+        [currentStartWord, currentTargetWord] = pickRandomPair();
+      }
+
+      // Reset victory state if active
+      victoryTimers.forEach((id) => clearTimeout(id));
+      victoryTimers = [];
+      stopConfetti();
+      victoryOverlay.classList.remove("active", "show-card");
+      victoryOverlay.setAttribute("aria-hidden", "true");
+      cameraRig.innerHTML = "";
+      stage.classList.remove("zooming-out", "victory-hidden");
+      hudEl.classList.remove("victory-hide");
+
+      chain = [currentStartWord];
+      gameOver = false;
+      isChecking = false;
+
+      goalStartEl.textContent = currentStartWord;
+      goalTargetEl.textContent = currentTargetWord;
+      currentWordLabel.textContent = currentStartWord;
+      targetWordLabel.textContent = currentTargetWord;
+      linksEl.textContent = "0";
+
+      chainList.innerHTML = "";
+      chainList.appendChild(createLinkElement(currentStartWord, 0, false, "START"));
+
+      wordInput.value = "";
+      wordInput.disabled = false;
+      submitBtn.disabled = false;
+      setStatus("");
+
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      wordInput.focus();
+    }
+
+    // =========================================================
+    // HANDLE WORD SUBMISSION
+    // =========================================================
+    linkForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isChecking || gameOver) return;
+
+      const rawWord = wordInput.value.trim();
+      if (!rawWord) return;
+
+      // Restrict to a single word (no spaces)
+      if (/\s/.test(rawWord)) {
+        setStatus("One word only! No spaces allowed.", "err");
+        wordInput.value = "";
+        wordInput.focus();
+        return;
+      }
+
+      // Prevent duplicates (case-insensitive)
+      const alreadyUsed = chain.some((w) => w.toLowerCase() === rawWord.toLowerCase());
+      if (alreadyUsed) {
+        setStatus("Already in your chain! Try another word.", "err");
+        wordInput.value = "";
+        wordInput.focus();
+        return;
+      }
+
+      const currentWord = chain[chain.length - 1];
+      const targetWord = currentTargetWord;
+
+      isChecking = true;
+      submitBtn.disabled = true;
+      setStatus("Checking link...");
+
+      try {
+        let finalWord = rawWord;
+        let wasCorrected = false;
+        let connected = await areConnected(currentWord, finalWord);
+
+        // If not connected, try auto-correcting possible typos
+        if (!connected) {
+          const suggestions = await getSpellingSuggestions(rawWord);
+          for (const suggestion of suggestions) {
+            const isDup = chain.some((w) => w.toLowerCase() === suggestion.toLowerCase());
+            if (isDup) continue;
+            if (await areConnected(currentWord, suggestion)) {
+              finalWord = suggestion;
+              wasCorrected = true;
+              connected = true;
+              break;
+            }
+          }
+        }
+
+        if (connected) {
+          const isWin = finalWord.toLowerCase() === targetWord.toLowerCase();
+          const nextWord = isWin ? targetWord : finalWord;
+          chain.push(nextWord);
+          const linkCount = chain.length - 1;
+          linksEl.textContent = String(linkCount);
+
+          // Append new animated neon link
+          const newNode = createLinkElement(
+            nextWord,
+            chain.length - 1,
+            true,
+            isWin ? "TARGET" : ""
+          );
+          chainList.appendChild(newNode);
+
+          // Smoothly scroll down so the new link and input dock stay in view
+          setTimeout(() => {
+            promptDock.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 80);
+
+          if (isWin) {
+            gameOver = true;
+            clearInterval(timerId);
+            wordInput.disabled = true;
+            submitBtn.disabled = true;
+            setStatus("Chain complete!", "ok");
+
+            // Allow the final link formation animation to finish, then trigger Victory!
+            setTimeout(() => {
+              triggerVictory();
+            }, 850);
+          } else {
+            currentWordLabel.textContent = nextWord;
+            wordInput.value = "";
+            setStatus(
+              wasCorrected ? `Auto-corrected "${rawWord}" → "${nextWord}"!` : "Linked!",
+              "ok"
+            );
+          }
+        } else {
+          setStatus(`"${rawWord}" isn't connected to "${currentWord}". Try again!`, "err");
+          wordInput.value = "";
+        }
+      } catch (err) {
+        setStatus("Connection error. Please try again.", "err");
+        wordInput.value = "";
+      } finally {
+        isChecking = false;
+        if (!gameOver) {
+          submitBtn.disabled = false;
+          wordInput.focus();
+        }
+      }
+    });
+
+    // =========================================================
+    // VICTORY ANIMATION: ZOOM OUT -> CURL AROUND -> SNAP CONNECT
+    // =========================================================
+    function getRingScale(radius) {
+      const minDim = Math.min(window.innerWidth, window.innerHeight);
+      return Math.min(0.92, (minDim * 0.84) / (2 * radius + 220));
+    }
+
+    function triggerVictory() {
+      const n = chain.length;
+      const linkCount = n - 1;
+      victoryStats.innerHTML = `Completed in <strong>${linkCount} link${linkCount === 1 ? "" : "s"}</strong> &bull; Time: <strong>${formatTime(seconds)}</strong>`;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const STEP = 164; // Matches vertical spacing of .link-node (176 - 12)
+      const radius = Math.max(95, (n * STEP) / (2 * Math.PI));
+      currentVictoryRadius = radius;
+
+      // Measure the live vertical chain so the camera rig starts at the exact same position
+      const rect = chainList.getBoundingClientRect();
+      const startDx = rect.left + rect.width / 2 - vw / 2;
+      const startDy = rect.top + rect.height / 2 - vh / 2;
+
+      cameraRig.innerHTML = "";
+      cameraRig.style.transition = "none";
+      cameraRig.style.transform = `translate(${startDx}px, ${startDy}px) scale(1)`;
+
+      // Shockwave ring (hidden until final connector snaps)
+      const shockwave = document.createElement("div");
+      shockwave.className = "v-shockwave";
+      shockwave.style.width = `${radius * 2}px`;
+      shockwave.style.height = `${radius * 2}px`;
+      cameraRig.appendChild(shockwave);
+
+      // Build cloned vertical neon links + interlocking edge-on connectors
+      const linkEls = [];
+      const pillEls = [];
+      const connectorEls = [];
+
+      chain.forEach((word, i) => {
+        const color = NEON_COLORS[i % NEON_COLORS.length];
+        const y = (i - (n - 1) / 2) * STEP;
+        const badge = i === 0 ? "START" : i === n - 1 ? "TARGET" : "";
+
+        const linkEl = document.createElement("div");
+        linkEl.className = "v-link";
+        linkEl.style.setProperty("--link-color", color);
+        linkEl.style.transform = `translate(-50%, -50%) translate(0px, ${y}px) rotate(0deg)`;
+
+        const pillEl = document.createElement("div");
+        pillEl.className = "v-word-pill";
+        pillEl.innerHTML = `
+          <span class="link-word">${escapeHtml(word)}</span>
+          ${badge ? `<span class="link-badge">${badge}</span>` : ""}
+        `;
+        linkEl.appendChild(pillEl);
+        cameraRig.appendChild(linkEl);
+
+        linkEls.push(linkEl);
+        pillEls.push(pillEl);
+
+        // Connector between link i and link i + 1
+        if (i < n - 1) {
+          const connColor = NEON_COLORS[(i + 1) % NEON_COLORS.length];
+          const cy = (i + 0.5 - (n - 1) / 2) * STEP;
+          const connEl = document.createElement("div");
+          connEl.className = "v-connector";
+          connEl.style.setProperty("--link-color", connColor);
+          connEl.style.transform = `translate(-50%, -50%) translate(0px, ${cy}px) rotate(0deg)`;
+          cameraRig.appendChild(connEl);
+          connectorEls.push(connEl);
+        }
+      });
+
+      // Final closing connector (between last link and first link)
+      const closeMidAngle = ((n - 0.5) / n) * Math.PI * 2 - Math.PI / 2;
+      const closeX = Math.cos(closeMidAngle) * radius;
+      const closeY = Math.sin(closeMidAngle) * radius;
+      const closeRot = (closeMidAngle * 180) / Math.PI + 180;
+
+      const closingConn = document.createElement("div");
+      closingConn.className = "v-connector closing-connector";
+      closingConn.style.setProperty("--link-color", NEON_COLORS[0]);
+      closingConn.style.transform = `translate(-50%, -50%) translate(${closeX}px, ${closeY}px) rotate(${closeRot}deg) scale(0.2)`;
+      cameraRig.appendChild(closingConn);
+
+      // Seamless handoff from the live stage to the fixed camera rig
+      hudEl.classList.add("victory-hide");
+      stage.classList.add("victory-hidden");
+      victoryOverlay.classList.add("active");
+      victoryOverlay.setAttribute("aria-hidden", "false");
+
+      // Force layout before starting Phase 1 transition
+      cameraRig.getBoundingClientRect();
+
+      // PHASE 1: Camera zooms out to frame the entire vertical chain
+      const totalVerticalH = (n - 1) * STEP + 210;
+      const zoomOutScale = Math.min(0.8, (vh * 0.78) / totalVerticalH);
+
+      victoryTimers.push(setTimeout(() => {
+        cameraRig.style.transition = "transform 0.9s cubic-bezier(0.22, 1, 0.36, 1)";
+        cameraRig.style.transform = `translate(0px, 0px) scale(${zoomOutScale})`;
+      }, 30));
+
+      // PHASE 2: Links & connectors curl around into a closed circle
+      victoryTimers.push(setTimeout(() => {
+        const ringScale = getRingScale(radius);
+        cameraRig.style.transition = "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)";
+        cameraRig.style.transform = `translate(0px, 0px) scale(${ringScale})`;
+
+        linkEls.forEach((el, i) => {
+          const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          const rotDeg = (angle * 180) / Math.PI + 180;
+
+          el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(${rotDeg}deg)`;
+          pillEls[i].style.transform = `rotate(${-rotDeg}deg)`;
+        });
+
+        connectorEls.forEach((el, i) => {
+          const midAngle = ((i + 0.5) / n) * Math.PI * 2 - Math.PI / 2;
+          const x = Math.cos(midAngle) * radius;
+          const y = Math.sin(midAngle) * radius;
+          const rotDeg = (midAngle * 180) / Math.PI + 180;
+
+          el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(${rotDeg}deg)`;
+        });
+      }, 960));
+
+      // PHASE 3: Final closing connector snaps into place + shockwave + confetti
+      victoryTimers.push(setTimeout(() => {
+        closingConn.classList.add("snapped");
+        closingConn.style.transform = `translate(-50%, -50%) translate(${closeX}px, ${closeY}px) rotate(${closeRot}deg) scale(1)`;
+        shockwave.classList.add("burst");
+        startConfetti();
+      }, 2080));
+
+      // Reveal VICTORY! card inside the completed neon ring
+      victoryTimers.push(setTimeout(() => {
+        victoryOverlay.classList.add("show-card");
+      }, 2480));
+    }
+
+    // Keep victory ring & confetti responsive on window resize
+    window.addEventListener("resize", () => {
+      if (victoryOverlay.classList.contains("active")) {
+        const ringScale = getRingScale(currentVictoryRadius);
+        cameraRig.style.transform = `translate(0px, 0px) scale(${ringScale})`;
+        resizeConfettiCanvas();
+      }
+    });
+
+    // =========================================================
+    // NEON CONFETTI ENGINE (VANILLA CANVAS)
+    // =========================================================
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function createConfettiParticle(randomY = false) {
+      return {
+        x: Math.random() * confettiCanvas.width,
+        y: randomY ? Math.random() * confettiCanvas.height : -20 - Math.random() * 120,
+        w: 7 + Math.random() * 7,
+        h: 10 + Math.random() * 8,
+        color: NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)],
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: 2.2 + Math.random() * 3.4,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.16,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: 0.04 + Math.random() * 0.06
+      };
+    }
+
+    function startConfetti() {
+      resizeConfettiCanvas();
+      confettiParticles = Array.from({ length: 130 }, () => createConfettiParticle(true));
+
+      function loop() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = 0; i < confettiParticles.length; i++) {
+          const p = confettiParticles[i];
+          p.wobble += p.wobbleSpeed;
+          p.x += p.vx + Math.sin(p.wobble) * 1.1;
+          p.y += p.vy;
+          p.angle += p.spin;
+
+          if (p.y > confettiCanvas.height + 30) {
+            confettiParticles[i] = createConfettiParticle(false);
+            continue;
+          }
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.angle);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.shadowColor = p.color;
+          confettiCtx.shadowBlur = 10;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        }
+
+        confettiAnimId = requestAnimationFrame(loop);
+      }
+
+      cancelAnimationFrame(confettiAnimId);
+      loop();
+    }
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiAnimId);
+      confettiAnimId = null;
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // =========================================================
+    // BUTTON CONTROLS
+    // =========================================================
+    // HELP MODAL & BUTTON CONTROLS
+    // =========================================================
+    function openHelp() {
+      helpModal.classList.remove("hidden");
+    }
+
+    function closeHelp() {
+      helpModal.classList.add("hidden");
+    }
+
+    helpBtn.addEventListener("click", openHelp);
+    startHelpBtn.addEventListener("click", openHelp);
+    helpCloseX.addEventListener("click", closeHelp);
+    helpGotItBtn.addEventListener("click", closeHelp);
+    helpModal.addEventListener("click", (e) => {
+      if (e.target === helpModal) closeHelp();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !helpModal.classList.contains("hidden")) {
+        closeHelp();
+      }
+    });
+
+    playBtn.addEventListener("click", () => {
+      startOverlay.classList.add("hidden");
+      startRound(true);
+    });
+
+    resetBtn.addEventListener("click", () => startRound(false));
+
+    newRoundBtn.addEventListener("click", () => startRound(true));
+
+    victoryNextBtn.addEventListener("click", () => startRound(true));
+  </script>
+</body>
+</html>
