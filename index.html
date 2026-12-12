@@ -1484,8 +1484,8 @@
         let real = await isRealWord(finalWord);
         let connected = real ? await areConnected(currentWord, finalWord) : false;
 
-        // If not a real word or not connected, try auto-correcting typos/stray symbols
-        if (!real || !connected) {
+        // Only auto-correct if the typed word isn't a real word
+        if (!real) {
           const suggestions = await getSpellingSuggestions(rawWord);
           for (const suggestion of suggestions) {
             const isDup = chain.some((w) => w.toLowerCase() === suggestion.toLowerCase());
