@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Links — Neon Word Chain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Orbitron:wght@700;900&display=swap"
+    rel="stylesheet"
+  />
   <style>
     /* =========================================================
        BASE & DARK BLUE AURA THEME
@@ -28,12 +34,22 @@
     }
 
     body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Chakra Petch", system-ui, -apple-system, sans-serif;
       background-color: var(--bg-dark);
       color: var(--text-light);
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
+    }
+
+    .brand-title,
+    .start-title,
+    .victory-title,
+    .link-word,
+    .hud-stats strong,
+    .play-btn,
+    .next-round-btn {
+      font-family: "Orbitron", sans-serif;
     }
 
     /* Layered glowing blue aura behind the entire game */
@@ -415,15 +431,13 @@
     .link-word {
       font-size: 1.08rem;
       font-weight: 900;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: #ffffff;
       text-shadow: 0 0 10px var(--link-color);
       text-align: center;
       line-height: 1.15;
       max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
@@ -959,29 +973,31 @@
       }
     }
 
-    /* Center Victory Card (revealed after the circle locks) */
+    /* Bottom-Docked Victory Card (never covers the neon link ring) */
     .victory-card {
-      position: relative;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
       z-index: 105;
-      background: rgba(6, 12, 28, 0.86);
+      background: rgba(6, 12, 28, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 2px solid rgba(0, 245, 255, 0.65);
-      border-radius: 24px;
-      padding: 26px 34px;
+      border-radius: 22px;
+      padding: 16px 28px;
       text-align: center;
       box-shadow:
-        0 0 40px rgba(0, 245, 255, 0.3),
-        0 0 80px rgba(37, 99, 235, 0.35);
-      transform: scale(0.75);
+        0 0 36px rgba(0, 245, 255, 0.3),
+        0 0 70px rgba(37, 99, 235, 0.35);
+      transform: translateX(-50%) translateY(24px) scale(0.9);
       opacity: 0;
       pointer-events: none;
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-      max-width: 90vw;
+      max-width: 92vw;
     }
 
     .victory-overlay.show-card .victory-card {
-      transform: scale(1);
+      transform: translateX(-50%) translateY(0) scale(1);
       opacity: 1;
       pointer-events: auto;
     }
@@ -1071,7 +1087,7 @@
       </div>
 
       <div class="hud-actions">
-        <button type="button" class="btn" id="resetBtn">Reset</button>
+        <button type="button" class="btn" id="undoBtn" disabled>Undo</button>
         <button type="button" class="btn" id="newRoundBtn">New Round</button>
         <button type="button" class="btn help-btn" id="helpBtn" aria-label="How to play">?</button>
       </div>
@@ -1147,21 +1163,30 @@
 
   <script>
     // =========================================================
-    // RANDOM OBJECTS POOL & NEON PALETTE
+    // RANDOM OBJECTS GROUPED FOR MAXIMALLY UNRELATED PAIRS
     // =========================================================
-    const WORDS = [
-      "Banana", "Chess", "Volcano", "Guitar", "Penguin", "Telescope", "Pizza",
-      "Castle", "Robot", "Lighthouse", "Cactus", "Submarine", "Origami", "Violin",
-      "Glacier", "Compass", "Lantern", "Octopus", "Trampoline", "Pyramid", "Coffee",
-      "Moon", "Tiger", "Book", "Rocket", "Snow", "Crown", "Fire", "Clock", "Cloud",
-      "Shoe", "Forest", "Apple", "Ocean", "Anchor", "Balloon", "Bicycle", "Bridge",
-      "Butterfly", "Camera", "Candle", "Canyon", "Carpet", "Chameleon", "Chocolate",
-      "Diamond", "Dinosaur", "Dolphin", "Dragon", "Drum", "Eagle", "Elephant",
-      "Feather", "Fountain", "Galaxy", "Hammer", "Hammock", "Helicopter", "Honey",
-      "Iceberg", "Island", "Jacket", "Jellyfish", "Kangaroo", "Key", "Kite",
-      "Ladder", "Lemon", "Magnet", "Map", "Mask", "Microscope", "Mirror",
-      "Mountain", "Mushroom", "Necklace", "Owl", "Paintbrush", "Parachute", "Pirate"
+    const OBJECT_GROUPS = [
+      ["Banana", "Pizza", "Coffee", "Apple", "Chocolate", "Honey", "Lemon", "Mushroom", "Pretzel", "Toaster"],
+      ["Telescope", "Rocket", "Galaxy", "Compass", "Microscope", "Magnet", "Clock", "Battery", "Satellite", "Laser"],
+      ["Penguin", "Octopus", "Tiger", "Chameleon", "Jellyfish", "Kangaroo", "Owl", "Flamingo", "Hedgehog", "Walrus"],
+      ["Hammer", "Ladder", "Anchor", "Key", "Shovel", "Wrench", "Padlock", "Scissors", "Broom", "Anvil"],
+      ["Guitar", "Violin", "Drum", "Chess", "Origami", "Trampoline", "Kite", "Dice", "Accordion", "Trophy"],
+      ["Submarine", "Bicycle", "Helicopter", "Parachute", "Skateboard", "Tractor", "Canoe", "Locomotive", "Zeppelin", "Sled"],
+      ["Castle", "Lighthouse", "Pyramid", "Bridge", "Fountain", "Igloo", "Windmill", "Greenhouse", "Barn", "Vault"],
+      ["Jacket", "Shoe", "Crown", "Necklace", "Mask", "Backpack", "Umbrella", "Helmet", "Mitten", "Monocle"]
     ];
+
+    // Pairs each group index with the most unrelated opposite group indices
+    const DISTANT_GROUPS = {
+      0: [1, 3, 5], // Food -> Tech/Space, Tools, Vehicles
+      1: [0, 2, 7], // Tech/Space -> Food, Animals, Clothing
+      2: [1, 3, 4], // Animals -> Tech/Space, Tools, Music/Games
+      3: [0, 2, 4], // Tools -> Food, Animals, Music/Games
+      4: [2, 3, 6], // Music/Games -> Animals, Tools, Buildings
+      5: [0, 4, 7], // Vehicles -> Food, Music/Games, Clothing
+      6: [0, 1, 7], // Buildings -> Food, Tech/Space, Clothing
+      7: [1, 5, 6]  // Clothing -> Tech/Space, Vehicles, Buildings
+    };
 
     const NEON_COLORS = [
       "#00f5ff", // Neon Cyan
@@ -1183,6 +1208,7 @@
     let timerId = null;
     let isChecking = false;
     let gameOver = false;
+    let canUndo = false;
 
     // Confetti & victory animation state
     let confettiAnimId = null;
@@ -1197,7 +1223,7 @@
     const goalTargetEl = document.getElementById("goalTarget");
     const timerEl = document.getElementById("timerEl");
     const linksEl = document.getElementById("linksEl");
-    const resetBtn = document.getElementById("resetBtn");
+    const undoBtn = document.getElementById("undoBtn");
     const newRoundBtn = document.getElementById("newRoundBtn");
     const helpBtn = document.getElementById("helpBtn");
 
@@ -1251,17 +1277,30 @@
     }
 
     function pickRandomPair() {
-      let start = WORDS[Math.floor(Math.random() * WORDS.length)];
-      let target = WORDS[Math.floor(Math.random() * WORDS.length)];
-      while (target === start) {
-        target = WORDS[Math.floor(Math.random() * WORDS.length)];
-      }
+      const startGroupIdx = Math.floor(Math.random() * OBJECT_GROUPS.length);
+      const distantChoices = DISTANT_GROUPS[startGroupIdx];
+      const targetGroupIdx = distantChoices[Math.floor(Math.random() * distantChoices.length)];
+
+      const startList = OBJECT_GROUPS[startGroupIdx];
+      const targetList = OBJECT_GROUPS[targetGroupIdx];
+
+      const start = startList[Math.floor(Math.random() * startList.length)];
+      const target = targetList[Math.floor(Math.random() * targetList.length)];
       return [start, target];
     }
 
     // =========================================================
     // CREATE A DANGLING NEON CHAIN LINK NODE
     // =========================================================
+    function getWordFontSize(word) {
+      const len = word.length;
+      if (len <= 8) return "1.08rem";
+      if (len <= 11) return "0.9rem";
+      if (len <= 14) return "0.75rem";
+      if (len <= 18) return "0.62rem";
+      return "0.52rem";
+    }
+
     function createLinkElement(word, index, animate = true, badgeText = "") {
       const color = NEON_COLORS[index % NEON_COLORS.length];
       const node = document.createElement("div");
@@ -1277,7 +1316,7 @@
         </svg>
         <div class="link-body">
           <div class="link-word-pill">
-            <span class="link-word">${escapeHtml(word)}</span>
+            <span class="link-word" style="font-size: ${getWordFontSize(word)}">${escapeHtml(word)}</span>
             ${badgeText ? `<span class="link-badge">${badgeText}</span>` : ""}
           </div>
         </div>
@@ -1296,36 +1335,70 @@
     }
 
     // =========================================================
-    // DATAMUSE API CONNECTION CHECK (4 PARALLEL CALLS)
+    // DATAMUSE API: REAL WORD CHECK, CONNECTION & AUTOCORRECT
     // =========================================================
-    async function areConnected(wordA, wordB) {
-      const a = encodeURIComponent(wordA.trim().toLowerCase());
-      const b = encodeURIComponent(wordB.trim().toLowerCase());
+    function isValidWordFormat(word) {
+      return /^[a-zA-Z]+(?:['-][a-zA-Z]+)*$/.test(word);
+    }
 
-      const urls = [
-        `https://api.datamuse.com/words?ml=${a}&sp=${b}&max=1`,
-        `https://api.datamuse.com/words?rel_trg=${a}&sp=${b}&max=1`,
-        `https://api.datamuse.com/words?ml=${b}&sp=${a}&max=1`,
-        `https://api.datamuse.com/words?rel_trg=${b}&sp=${a}&max=1`
+    // Confirms the word or place actually exists in Datamuse's dictionary
+    async function isRealWord(word) {
+      const clean = word.trim().toLowerCase();
+      if (!isValidWordFormat(clean)) return false;
+
+      const res = await fetch(`https://api.datamuse.com/words?sp=${encodeURIComponent(clean)}&max=5`);
+      if (!res.ok) return false;
+      const list = await res.json();
+      return Array.isArray(list) && list.some((item) => item.word.toLowerCase() === clean);
+    }
+
+    async function areConnected(wordA, wordB) {
+      const a = wordA.trim().toLowerCase();
+      const b = wordB.trim().toLowerCase();
+      const encA = encodeURIComponent(a);
+      const encB = encodeURIComponent(b);
+
+      const checks = [
+        { url: `https://api.datamuse.com/words?ml=${encA}&sp=${encB}&max=5`, expect: b },
+        { url: `https://api.datamuse.com/words?rel_trg=${encA}&sp=${encB}&max=5`, expect: b },
+        { url: `https://api.datamuse.com/words?ml=${encB}&sp=${encA}&max=5`, expect: a },
+        { url: `https://api.datamuse.com/words?rel_trg=${encB}&sp=${encA}&max=5`, expect: a }
       ];
 
       const results = await Promise.all(
-        urls.map((url) => fetch(url).then((res) => (res.ok ? res.json() : [])))
+        checks.map((c) =>
+          fetch(c.url)
+            .then((res) => (res.ok ? res.json() : []))
+            .then((list) => Array.isArray(list) && list.some((item) => item.word.toLowerCase() === c.expect))
+        )
       );
 
-      return results.some((list) => Array.isArray(list) && list.length > 0);
+      return results.some(Boolean);
     }
 
-    // Suggests likely single-word spelling corrections via Datamuse
+    // Suggests real single-word corrections (strips stray symbols like "p;lant" -> "plant" + phonetic/typo matches)
     async function getSpellingSuggestions(word) {
-      const w = encodeURIComponent(word.trim().toLowerCase());
-      const res = await fetch(`https://api.datamuse.com/words?sl=${w}&max=5`);
-      if (!res.ok) return [];
-      const data = await res.json();
-      return data
-        .map((item) => item.word)
-        .filter((s) => s && !/\s/.test(s) && s.toLowerCase() !== word.toLowerCase())
-        .slice(0, 3);
+      const candidates = [];
+      const stripped = word.replace(/[^a-zA-Z'-]/g, "").toLowerCase();
+
+      if (stripped && stripped !== word.toLowerCase() && isValidWordFormat(stripped)) {
+        candidates.push(stripped);
+      }
+
+      const query = encodeURIComponent(stripped || word.trim().toLowerCase());
+      const [slRes, sugRes] = await Promise.all([
+        fetch(`https://api.datamuse.com/words?sl=${query}&max=5`).then((r) => (r.ok ? r.json() : [])),
+        fetch(`https://api.datamuse.com/sug?s=${query}&max=5`).then((r) => (r.ok ? r.json() : []))
+      ]);
+
+      [...slRes, ...sugRes].forEach((item) => {
+        const w = (item.word || "").toLowerCase();
+        if (w && isValidWordFormat(w) && w !== word.toLowerCase() && !candidates.includes(w)) {
+          candidates.push(w);
+        }
+      });
+
+      return candidates.slice(0, 5);
     }
 
     // =========================================================
@@ -1349,6 +1422,8 @@
       chain = [currentStartWord];
       gameOver = false;
       isChecking = false;
+      canUndo = false;
+      undoBtn.disabled = true;
 
       goalStartEl.textContent = currentStartWord;
       goalTargetEl.textContent = currentTargetWord;
@@ -1406,24 +1481,29 @@
       try {
         let finalWord = rawWord;
         let wasCorrected = false;
-        let connected = await areConnected(currentWord, finalWord);
+        let real = await isRealWord(finalWord);
+        let connected = real ? await areConnected(currentWord, finalWord) : false;
 
-        // If not connected, try auto-correcting possible typos
-        if (!connected) {
+        // If not a real word or not connected, try auto-correcting typos/stray symbols
+        if (!real || !connected) {
           const suggestions = await getSpellingSuggestions(rawWord);
           for (const suggestion of suggestions) {
             const isDup = chain.some((w) => w.toLowerCase() === suggestion.toLowerCase());
             if (isDup) continue;
-            if (await areConnected(currentWord, suggestion)) {
+            if ((await isRealWord(suggestion)) && (await areConnected(currentWord, suggestion))) {
               finalWord = suggestion;
               wasCorrected = true;
+              real = true;
               connected = true;
               break;
             }
           }
         }
 
-        if (connected) {
+        if (!real) {
+          setStatus(`"${rawWord}" isn't a real word or place. Try again!`, "err");
+          wordInput.value = "";
+        } else if (connected) {
           const isWin = finalWord.toLowerCase() === targetWord.toLowerCase();
           const nextWord = isWin ? targetWord : finalWord;
           chain.push(nextWord);
@@ -1456,6 +1536,8 @@
               triggerVictory();
             }, 850);
           } else {
+            canUndo = true;
+            undoBtn.disabled = false;
             currentWordLabel.textContent = nextWord;
             wordInput.value = "";
             setStatus(
@@ -1483,8 +1565,10 @@
     // VICTORY ANIMATION: ZOOM OUT -> CURL AROUND -> SNAP CONNECT
     // =========================================================
     function getRingScale(radius) {
-      const minDim = Math.min(window.innerWidth, window.innerHeight);
-      return Math.min(0.92, (minDim * 0.84) / (2 * radius + 220));
+      const availW = window.innerWidth - 40;
+      const availH = Math.max(240, window.innerHeight - 210); // Reserve space for bottom card
+      const minDim = Math.min(availW, availH);
+      return Math.min(0.92, (minDim * 0.9) / (2 * radius + 220));
     }
 
     function triggerVictory() {
@@ -1532,7 +1616,7 @@
         const pillEl = document.createElement("div");
         pillEl.className = "v-word-pill";
         pillEl.innerHTML = `
-          <span class="link-word">${escapeHtml(word)}</span>
+          <span class="link-word" style="font-size: ${getWordFontSize(word)}">${escapeHtml(word)}</span>
           ${badge ? `<span class="link-badge">${badge}</span>` : ""}
         `;
         linkEl.appendChild(pillEl);
@@ -1584,11 +1668,11 @@
         cameraRig.style.transform = `translate(0px, 0px) scale(${zoomOutScale})`;
       }, 30));
 
-      // PHASE 2: Links & connectors curl around into a closed circle
+      // PHASE 2: Links & connectors curl around into a closed circle above the card
       victoryTimers.push(setTimeout(() => {
         const ringScale = getRingScale(radius);
         cameraRig.style.transition = "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)";
-        cameraRig.style.transform = `translate(0px, 0px) scale(${ringScale})`;
+        cameraRig.style.transform = `translate(0px, -85px) scale(${ringScale})`;
 
         linkEls.forEach((el, i) => {
           const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
@@ -1628,7 +1712,7 @@
     window.addEventListener("resize", () => {
       if (victoryOverlay.classList.contains("active")) {
         const ringScale = getRingScale(currentVictoryRadius);
-        cameraRig.style.transform = `translate(0px, 0px) scale(${ringScale})`;
+        cameraRig.style.transform = `translate(0px, -85px) scale(${ringScale})`;
         resizeConfettiCanvas();
       }
     });
@@ -1730,7 +1814,28 @@
       startRound(true);
     });
 
-    resetBtn.addEventListener("click", () => startRound(false));
+    function undoLastLink() {
+      if (!canUndo || chain.length <= 1 || isChecking || gameOver) return;
+
+      chain.pop();
+      if (chainList.lastElementChild) {
+        chainList.lastElementChild.remove();
+      }
+
+      const prevWord = chain[chain.length - 1];
+      linksEl.textContent = String(chain.length - 1);
+      currentWordLabel.textContent = prevWord;
+
+      // Lock undo so it only works for the previous link and no further
+      canUndo = false;
+      undoBtn.disabled = true;
+
+      setStatus("Undid last link.");
+      wordInput.value = "";
+      wordInput.focus();
+    }
+
+    undoBtn.addEventListener("click", undoLastLink);resetBtn.addEventListener("click", () => startRound(false));
 
     newRoundBtn.addEventListener("click", () => startRound(true));
 
