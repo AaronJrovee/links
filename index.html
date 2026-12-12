@@ -1806,6 +1806,13 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !helpModal.classList.contains("hidden")) {
         closeHelp();
+      } else if (
+        e.key === "Enter" &&
+        victoryOverlay.classList.contains("show-card") &&
+        helpModal.classList.contains("hidden")
+      ) {
+        e.preventDefault();
+        startRound(true);
       }
     });
 
