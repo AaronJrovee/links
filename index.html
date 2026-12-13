@@ -1211,26 +1211,40 @@
     // RANDOM OBJECTS GROUPED FOR MAXIMALLY UNRELATED PAIRS
     // =========================================================
     const OBJECT_GROUPS = [
-      ["Banana", "Pizza", "Coffee", "Apple", "Chocolate", "Honey", "Lemon", "Mushroom", "Pretzel", "Toaster"],
-      ["Telescope", "Rocket", "Galaxy", "Compass", "Microscope", "Magnet", "Clock", "Battery", "Satellite", "Laser"],
-      ["Penguin", "Octopus", "Tiger", "Chameleon", "Jellyfish", "Kangaroo", "Owl", "Flamingo", "Hedgehog", "Walrus"],
-      ["Hammer", "Ladder", "Anchor", "Key", "Shovel", "Wrench", "Padlock", "Scissors", "Broom", "Anvil"],
-      ["Guitar", "Violin", "Drum", "Chess", "Origami", "Trampoline", "Kite", "Dice", "Accordion", "Trophy"],
-      ["Submarine", "Bicycle", "Helicopter", "Parachute", "Skateboard", "Tractor", "Canoe", "Locomotive", "Zeppelin", "Sled"],
-      ["Castle", "Lighthouse", "Pyramid", "Bridge", "Fountain", "Igloo", "Windmill", "Greenhouse", "Barn", "Vault"],
-      ["Jacket", "Shoe", "Crown", "Necklace", "Mask", "Backpack", "Umbrella", "Helmet", "Mitten", "Monocle"]
+      // 0: Food & Drink
+      ["Banana", "Pizza", "Coffee", "Apple", "Chocolate", "Honey", "Lemon", "Mushroom", "Pretzel", "Toaster", "Waffle", "Cinnamon", "Popcorn", "Saffron", "Espresso", "Avocado", "Pancake", "Cheese"],
+      // 1: Tech, Science & Space
+      ["Telescope", "Rocket", "Galaxy", "Compass", "Microscope", "Magnet", "Clock", "Battery", "Satellite", "Laser", "Prism", "Radar", "Circuit", "Drone", "Robot", "Pendulum", "Thermometer", "Hourglass"],
+      // 2: Animals & Creatures
+      ["Penguin", "Octopus", "Tiger", "Chameleon", "Jellyfish", "Kangaroo", "Owl", "Flamingo", "Hedgehog", "Walrus", "Peacock", "Firefly", "Spider", "Dinosaur", "Dolphin", "Scorpion", "Turtle", "Falcon"],
+      // 3: Tools & Hardware
+      ["Hammer", "Ladder", "Anchor", "Key", "Shovel", "Wrench", "Padlock", "Scissors", "Broom", "Anvil", "Needle", "Chisel", "Pulley", "Crowbar", "Saw", "Drill", "Pliers", "Axe"],
+      // 4: Music, Games & Sports
+      ["Guitar", "Violin", "Drum", "Chess", "Origami", "Trampoline", "Kite", "Dice", "Accordion", "Trophy", "Harp", "Saxophone", "Domino", "Puppet", "Whistle", "Archery", "Yo-yo", "Banjo"],
+      // 5: Vehicles & Transport
+      ["Submarine", "Bicycle", "Helicopter", "Parachute", "Skateboard", "Tractor", "Canoe", "Locomotive", "Zeppelin", "Sled", "Gondola", "Scooter", "Yacht", "Ambulance", "Trolley", "Glider", "Raft", "Carriage"],
+      // 6: Buildings & Landmarks
+      ["Castle", "Lighthouse", "Pyramid", "Bridge", "Fountain", "Igloo", "Windmill", "Greenhouse", "Barn", "Vault", "Cathedral", "Library", "Observatory", "Bunker", "Labyrinth", "Museum", "Theater", "Pagoda"],
+      // 7: Clothing & Accessories
+      ["Jacket", "Shoe", "Crown", "Necklace", "Mask", "Backpack", "Umbrella", "Helmet", "Mitten", "Monocle", "Scarf", "Boot", "Glove", "Belt", "Tiara", "Apron", "Cape", "Spectacles"],
+      // 8: Nature & Phenomena
+      ["Volcano", "Glacier", "Tornado", "Rainbow", "Cactus", "Coral", "Avalanche", "Eclipse", "Meteor", "Quicksand", "Waterfall", "Fossil", "Honeycomb", "Geyser", "Seashell", "Orchard", "Canyon", "Aurora"],
+      // 9: Household & Art
+      ["Candle", "Mirror", "Lantern", "Pillow", "Quill", "Envelope", "Suitcase", "Sculpture", "Mosaic", "Fresco", "Tapestry", "Chandelier", "Teapot", "Vase", "Feather", "Blueprint", "Rug", "Globe"]
     ];
 
     // Pairs each group index with the most unrelated opposite group indices
     const DISTANT_GROUPS = {
-      0: [1, 3, 5], // Food -> Tech/Space, Tools, Vehicles
-      1: [0, 2, 7], // Tech/Space -> Food, Animals, Clothing
-      2: [1, 3, 4], // Animals -> Tech/Space, Tools, Music/Games
-      3: [0, 2, 4], // Tools -> Food, Animals, Music/Games
-      4: [2, 3, 6], // Music/Games -> Animals, Tools, Buildings
-      5: [0, 4, 7], // Vehicles -> Food, Music/Games, Clothing
-      6: [0, 1, 7], // Buildings -> Food, Tech/Space, Clothing
-      7: [1, 5, 6]  // Clothing -> Tech/Space, Vehicles, Buildings
+      0: [1, 3, 5, 8], // Food -> Tech/Space, Tools, Vehicles, Nature
+      1: [0, 2, 7, 9], // Tech/Space -> Food, Animals, Clothing, Household/Art
+      2: [1, 3, 4, 9], // Animals -> Tech/Space, Tools, Music/Games, Household/Art
+      3: [0, 2, 4, 8], // Tools -> Food, Animals, Music/Games, Nature
+      4: [2, 3, 6, 8], // Music/Games -> Animals, Tools, Buildings, Nature
+      5: [0, 4, 7, 9], // Vehicles -> Food, Music/Games, Clothing, Household/Art
+      6: [0, 1, 7, 2], // Buildings -> Food, Tech/Space, Clothing, Animals
+      7: [1, 5, 6, 8], // Clothing -> Tech/Space, Vehicles, Buildings, Nature
+      8: [0, 3, 4, 7], // Nature -> Food, Tools, Music/Games, Clothing
+      9: [1, 2, 5, 8]  // Household/Art -> Tech/Space, Animals, Vehicles, Nature
     };
 
     const NEON_COLORS = [
@@ -1670,17 +1684,17 @@
       // SPEED (faster time = higher score, 100 for <= 15s)
       const speedScore = Math.min(100, Math.max(10, Math.round(100 - Math.max(0, seconds - 15) * 1.2)));
 
-      // WISDOM (65% rare/niche player vocabulary + 35% niche connection; ignores forced target word rarity)
-      const avgWisdom = linkScores.length
-        ? Math.round(
-            linkScores.reduce((sum, item) => {
-              const linkRarity = Math.min(100, Math.max(15, 160 - Math.log10(Math.max(30, item.assoc)) * 26));
-              if (item.freq === null) return sum + linkRarity;
-              const wordRarity = Math.min(100, Math.max(10, 96 - Math.log10(Math.max(0.05, item.freq)) * 28));
-              return sum + wordRarity * 0.65 + linkRarity * 0.35;
-            }, 0) / linkScores.length
-          )
-        : 100;
+      // WISDOM (base 50 + bonuses for uncommon and niche player words)
+      const wisdomBonus = linkScores.reduce((sum, item) => {
+        let pts = 0;
+        if (item.freq !== null) {
+          if (item.freq < 1.5) pts += 18;      // Niche word (e.g., Demitasse, Cupola, Chromatophore)
+          else if (item.freq < 10) pts += 8;   // Uncommon word (e.g., Caddy, Padlock, Galleon)
+        }
+        if (item.assoc < 1500) pts += 4;       // Small bonus for a rare/thematic connection
+        return sum + pts;
+      }, 0);
+      const avgWisdom = Math.min(100, Math.round(50 + wisdomBonus));
 
       victoryScores.innerHTML = `
         <div class="score-box" style="--score-color: #00f5ff;">
